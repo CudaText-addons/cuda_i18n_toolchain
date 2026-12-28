@@ -3,6 +3,7 @@ title=i18n Toolchain
 desc=Extract, merge and compile gettext catalogues (.pot, .po, .mo)
 type=cudatext-plugin
 subdir=cuda_i18n_toolchain
+homepage=https://github.com/ashed/cuda_i18n_toolchain
 api=1.0.200
 
 ; Every [itemN] section becomes one entry under Plugins → i18n-Toolchain.
