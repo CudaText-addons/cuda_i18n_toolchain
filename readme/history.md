@@ -18,3 +18,9 @@ history
 2026-11-06--23:32:39
 
 + total refactoring, linting, documentation
+
+---
+
+2026-12-28--22:49:01
+
++ little fixes, add license: MIT, add github repository link to install.inf and readme.md
