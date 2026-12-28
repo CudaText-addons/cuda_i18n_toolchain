@@ -1,0 +1,50 @@
+# Pylint configuration for the CudaText i18n Toolchain plugin.
+#
+# This file deliberately uses only options that exist across pylint 2.x and
+# 3.x.  Any option outside that set would produce the config-level errors
+# the project is trying to avoid:
+#
+#   E0015 Unrecognized option
+#   W0012 Unknown option value for '--disable'
+#
+# Do not add pylint-3-only options (prefer-stubs, source-roots,
+# max-positional-arguments, suggest-join-with-non-empty-separator) here --
+# they break older pylint installs that may be shipped inside CudaText.
+#
+# Run from the plugin directory so this file is picked up:
+#
+#     cd cuda_i18n_toolchain
+#     python -m pylint *.py tests/*.py
+#
+# Or point to it explicitly:
+#
+#     python -m pylint --rcfile=cuda_i18n_toolchain/.pylintrc ...
+
+[MAIN]
+
+# Lowest Python version the plugin supports.  3.8 keeps f-strings,
+# positional-only arguments and assignment expressions available.
+py-version = 3.8
+
+[MESSAGES CONTROL]
+
+# Only disable messages whose names are stable across pylint versions.
+# Version-dependent renames (e.g. use-implicit-booleaness-* in 3.x) are
+# avoided on purpose.
+disable =
+    fixme
+
+[FORMAT]
+
+max-line-length = 100
+
+[DESIGN]
+
+# The parsers in _po.py and msgfmt.py are state machines; the AST walker in
+# _pot.py is recursive.  These limits are comfortably above what the current
+# code needs while still catching genuine bloat.
+max-args = 8
+max-branches = 15
+max-locals = 20
+max-parents = 10
+max-statements = 60
