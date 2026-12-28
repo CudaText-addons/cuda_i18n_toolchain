@@ -190,8 +190,8 @@ class Command:
 
         Извлекает переводимые строки из текущего файла.
         """
-        # ed.get_filename() is deprecated; use ed.path property instead
-        filename = app.ed.path if hasattr(app.ed, 'path') else app.ed.get_filename()
+        # Use get_prop with PROP_FN to get the filename
+        filename = app.ed.get_prop(app.PROP_FN, '')
         if not filename:
             _report_error(_("Please save the file first."))
             return
