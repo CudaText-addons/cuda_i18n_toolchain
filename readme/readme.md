@@ -1,5 +1,11 @@
 # CudaText i18n Toolchain
 
+Author: ashed <craysy@gmail.com>
+Plugin homepage: https://github.com/ashed/cuda_i18n_toolchain/
+License: MIT
+
+
+
 Gettext toolchain for CudaText plugins and CudaLint sub-plugins: extract a
 `.pot` template, update a `.po` from source, merge a `.pot` into a `.po`,
 compile a `.po` into a `.mo`.
