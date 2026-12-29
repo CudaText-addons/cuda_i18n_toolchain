@@ -4,7 +4,7 @@ Author: ashed <craysy@gmail.com>
 Plugin homepage: https://github.com/ashed/cuda_i18n_toolchain/
 License: MIT
 
-
+---
 
 Gettext toolchain for CudaText plugins and CudaLint sub-plugins: extract a
 `.pot` template, update a `.po` from source, merge a `.pot` into a `.po`,
@@ -13,7 +13,7 @@ compile a `.po` into a `.mo`.
 ## Menu commands
 
 | Menu item | Handler | What it does |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | Create POT file | `cmd_create_pot` | Extract strings from the current editor file |
 | Update PO from source | `cmd_update_po` | Extract + merge into an existing `.po` |
 | Merge PO file | `cmd_merge_po` | Merge a `.pot` into a `.po` |
@@ -50,12 +50,12 @@ normally — it now resolves to the standard library again.
 
 `_proc.plugin_path()` is a context manager. On exit it removes the plugin
 directory from `sys.path` **and** drops every module that was imported from
-it out of `sys.modules`. Two consequences:
+it out of `sys.modules`.
 
-* the plugin directory can never shadow a stdlib module for the rest of the
-  session;
-* bundled tools start with a clean accumulator on every call, so a second
-  extraction cannot inherit the first one's state.
+Two consequences:
+
+- the plugin directory can never shadow a stdlib module for the rest of the session;
+- bundled tools start with a clean accumulator on every call, so a second extraction cannot inherit the first one's state.
 
 `sys.path.append()` is used instead of `sys.path.insert(0, ...)` — the
 standard library must always win.
@@ -63,18 +63,16 @@ standard library must always win.
 ### 3. The AST extractor is now the primary strategy
 
 `pygettext` recognises `ngettext` as a keyword but **does not emit
-`msgid_plural` blocks**, even with `-k ngettext`. Plural messages therefore
-either disappeared or degraded into two unrelated singular entries. This is
-a documented pygettext limitation, not a missing command-line flag.
+`msgid_plural` blocks**, even with `-k ngettext`.
+Plural messages therefore either disappeared or degraded into two unrelated singular entries.
+This is a documented pygettext limitation, not a missing command-line flag.
 
 The built-in AST extractor emits correct plural entries, needs no external
 interpreter, cannot fail on valid Python, and is faster. It runs first:
 
-```
-
-1. AST extractor                     (always available)
-2. pygettext.py                      (optional fallback)
-
+```txt
+1. AST extractor    (always available)
+2. pygettext.py     (optional fallback)
 ```
 
 `pygettext.py` is now an **optional** file. The plugin works fully without
@@ -109,12 +107,12 @@ both by `count_entries()` and by the pure-Python merge.
 `_po.merge_po()` now tries `msgmerge` first and falls back to
 `_merge_pure()`, which:
 
-* keeps existing entries **verbatim** (comments, formatting, `#~` aside);
-* appends new template entries untranslated;
-* keeps entries that are no longer in the template.
+- keeps existing entries **verbatim** (comments, formatting, `#~` aside);
+- appends new template entries untranslated;
+- keeps entries that are no longer in the template.
 
-The fallback does **not** mark fuzzy entries and it drops obsolete `#~`
-blocks. When `msgmerge` is available, it is always preferred.
+The fallback does **not** mark fuzzy entries and it drops obsolete `#~` blocks.
+When `msgmerge` is available, it is always preferred.
 
 ### 7. One tool runner instead of two
 
@@ -134,31 +132,25 @@ attempt, and reports both failures together.
 `_i18n.get_translation()` prefers `cudax_lib.get_translation()` when the
 host provides it, and otherwise implements the documented lookup order:
 
-```
-
+```py
 1. <app data>/langpy/<lang>/LC_MESSAGES/<domain>.mo
 2. <plugin dir>/lang/<lang>/LC_MESSAGES/<domain>.mo
-
 ```
 
-The active language comes from `app.app_proc(app.PROC_GET_LANG)` rather than
-from `LANGUAGE`/`LANG`, so it follows the editor's UI language. A missing or
-broken catalogue degrades to an identity function — the plugin never fails
-because of translation.
+The active language comes from `app.app_proc(app.PROC_GET_LANG)` rather than from `LANGUAGE`/`LANG`, so it follows the editor's UI language.
+A missing or broken catalogue degrades to an identity function — the plugin never fails because of translation.
 
 ### 10. Success feedback is non-blocking
 
-Successful operations report on the status bar (`app.msg_status`). Only
-errors open a modal dialog. The previous version opened a modal dialog after
-every single extraction, which made the "Update PO from source" workflow
-painful.
+Successful operations report on the status bar (`app.msg_status`).
+Only errors open a modal dialog.
+The previous version opened a modal dialog after every single extraction, which made the "Update PO from source" workflow painful.
 
 ---
 
 ## File layout
 
-```
-
+```uml
 cuda_i18n_toolchain/
 ├── **init**.py       Command class + extraction dispatcher
 ├── _i18n.py          plugin self-translation helper
@@ -171,23 +163,20 @@ cuda_i18n_toolchain/
 ├── readme.md         this file
 └── tests/
 └── test_toolchain.py
-
 ```
 
 Optional, not shipped:
 
-```
-
-pygettext.py          copy from CPython Tools/i18n if you want it
-
+```py
+pygettext.py    # copy it from CPython Tools/i18n if you want it
 ```
 
 ## Requirements
 
-* CudaText with the Python API available (`cudatext` module).
-* Nothing else. `msgfmt.py` is bundled, and the AST extractor is stdlib-only.
-* Optional: `msgmerge` from GNU gettext for higher-quality merges;
-  optional: an external Python interpreter for the `pygettext` fallback.
+- CudaText with the Python API available (`cudatext` module).
+- Nothing else. `msgfmt.py` is bundled, and the AST extractor is stdlib-only.
+- Optional: `msgmerge` from GNU gettext for higher-quality merges;
+- Optional: an external Python interpreter for the `pygettext` fallback.
 
 ## Testing
 
@@ -200,23 +189,45 @@ The suite covers alias collection, plural emission, escaping, multi-line
 `msgid` counting, the pure merge, and a full `.po` → `.mo` round-trip read
 back through the standard library's `gettext`.
 
-## Translation workflow
+## Translation low-level workflow
 
-```
+```sh
 # 1. Extract a template from a source file
-python msgfmt.py --version          # sanity check the bundled tools
+python msgfmt.py --version    # sanity check the bundled tools
 
-# 2. Create the catalogue layout
+# 2. Create the directory layout and copy template to preferrable language directory as .po file
 mkdir -p lang/ru_RU/LC_MESSAGES
 cp my_plugin.pot lang/ru_RU/LC_MESSAGES/my_plugin.po
 
-# 3. Translate, then compile
+#3. Translate .po file to preferrable language 
+
+# 4. Compile .po file to .mo file
 python msgfmt.py -o lang/ru_RU/LC_MESSAGES/my_plugin.mo \
-                 lang/ru_RU/LC_MESSAGES/my_plugin.po
+lang/ru_RU/LC_MESSAGES/my_plugin.po
 ```
 
-Inside CudaText the same four steps are available from
+Inside CudaText the same steps are available from:
 **Plugins → i18n-Toolchain**.
+
+You can see it in commands names in install.inf
+
+1. Create
+caption=i18n-Toolchain\Create POT file
+method=cmd_create_pot
+
+2. Update
+caption=i18n-Toolchain\Update PO from source
+method=cmd_update_po
+
+3. Merge
+caption=i18n-Toolchain\Merge PO file
+method=cmd_merge_po
+
+4. Compile
+caption=i18n-Toolchain\Compile MO file
+method=cmd_compile_mo
+
+---
 
 ## Known limitations
 
@@ -224,6 +235,3 @@ Inside CudaText the same four steps are available from
 primary strategy.
 - The pure-Python merge does not produce fuzzy flags. Install GNU gettext if
 you rely on them.
-- `install.inf` still declares `api=1.0.200`; raise it only after checking
-the host's current API level.
-
